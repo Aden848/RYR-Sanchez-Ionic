@@ -2,8 +2,9 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const PORT = 3002;
-const archivo = path.join(__dirname, 'datos-sincronizados.json');
+// AP4 (Rafael): PORT y ARCHIVO_DATOS se pueden cambiar (los usa la prueba automática).
+const PORT = Number(process.env.PORT) || 3002;
+const archivo = process.env.ARCHIVO_DATOS || path.join(__dirname, 'datos-sincronizados.json');
 
 const servidor = http.createServer(async (req, res) => {
 
@@ -87,8 +88,22 @@ const servidor = http.createServer(async (req, res) => {
   }));
 });
 
-servidor.listen(PORT, '127.0.0.1', () => {
+// AP4 (Rafael): por defecto escucha en toda la red local (0.0.0.0) para que
+// también puedan sincronizar el celular por WiFi y el emulador de Android (10.0.2.2).
+// Para limitarlo a la PC: HOST=127.0.0.1 node servidor-ap4/server.cjs
+const HOST = process.env.HOST || '0.0.0.0';
+
+servidor.listen(PORT, HOST, () => {
   console.log('Servidor R Y R Sanchez AP4');
-  console.log('http://127.0.0.1:' + PORT);
+  console.log('En esta PC:      http://127.0.0.1:' + PORT);
+  if (HOST === '0.0.0.0') {
+    for (const lista of Object.values(require('node:os').networkInterfaces())) {
+      for (const red of lista || []) {
+        if (red.family === 'IPv4' && !red.internal) {
+          console.log('En la red local: http://' + red.address + ':' + PORT);
+        }
+      }
+    }
+  }
   console.log('Esperando sincronizaciones...');
 });

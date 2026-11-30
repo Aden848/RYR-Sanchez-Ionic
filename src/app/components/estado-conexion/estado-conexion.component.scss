@@ -1,0 +1,80 @@
+/* AP4 (Rafael): barra de estado de conexión y sincronización */
+:host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: var(--alto-barra-estado);
+}
+
+.estado-red {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  padding: var(--ion-safe-area-top, 0px) 12px 0;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+
+  ion-icon {
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  ion-spinner {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: currentColor;
+  }
+
+  .titulo {
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .separador {
+    opacity: 0.6;
+  }
+
+  .detalle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+}
+
+.comprobando {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.en-linea {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.sincronizando {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.error {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.sin-conexion {
+  background: #ffedd5;
+  color: #c2410c;
+}

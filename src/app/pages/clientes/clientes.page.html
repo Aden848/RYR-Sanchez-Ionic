@@ -20,7 +20,7 @@
     <ion-refresher-content
       pullingText="Desliza para sincronizar"
       refreshingSpinner="crescent"
-      refreshingText="Sincronizando clientes...">
+      refreshingText="Sincronizando con el servidor...">
     </ion-refresher-content>
   </ion-refresher>
 
@@ -38,7 +38,11 @@
             <span>activos</span>
           </div>
           <div>
-            <strong>{{ ultimaActualizacion | date: 'shortTime' }}</strong>
+            @if (datos.ultimaSincronizacion(); as ultima) {
+              <strong>{{ ultima | date: 'h:mm a' }}</strong>
+            } @else {
+              <strong>—</strong>
+            }
             <span>última sincronización</span>
           </div>
         </div>
@@ -127,11 +131,12 @@
   </ion-alert>
 
   <ion-toast
-    [isOpen]="toast.abierto"
-    [message]="toast.mensaje"
-    [buttons]="toast.botones"
+    [isOpen]="toast().abierto"
+    [message]="toast().mensaje"
+    [buttons]="toast().botones"
+    [color]="toast().color"
     [duration]="3500"
     position="bottom"
-    (didDismiss)="toast.abierto = false">
+    (didDismiss)="cerrarToast()">
   </ion-toast>
 </ion-content>
