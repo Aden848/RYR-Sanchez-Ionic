@@ -81,3 +81,5 @@ Thumbs.db
 
 # AP4 - Prueba de sincronización (archivos generados)
 /pruebas-ap4/compilado/
+
+/android
