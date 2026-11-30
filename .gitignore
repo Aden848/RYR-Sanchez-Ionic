@@ -74,3 +74,10 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# AP4 - Datos locales del servidor
+/servidor-ap4/datos-sincronizados.json
+/servidor-ap4/*.tmp
+
+# AP4 - Prueba de sincronización (archivos generados)
+/pruebas-ap4/compilado/

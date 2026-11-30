@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -56,6 +56,7 @@ import {
 import { LongPressDirective } from '../../gestures/long-press.directive';
 import { PinchZoomDirective } from '../../gestures/pinch-zoom.directive';
 import { DatosService, Prestamo } from '../../services/datos.service';
+import { mensajeSincronizacion } from '../../utils/mensaje-sincronizacion';
 
 type Filtro = 'todos' | Prestamo['estado'];
 
@@ -142,8 +143,7 @@ export class PrestamosPage {
     },
   ];
 
-  toastAbierto = false;
-  mensajeToast = '';
+  readonly aviso = signal<{ abierto: boolean; mensaje: string; color?: string }>({ abierto: false, mensaje: '' });
 
   constructor(
     public datos: DatosService,
@@ -195,9 +195,15 @@ export class PrestamosPage {
 
   /** GESTO 2 — Pull-to-refresh */
   async refrescar(evento: Event): Promise<void> {
-    await this.datos.sincronizar();
+    // AP4: sincronización real con el servidor (o aviso de modo offline).
+    const resultado = await this.datos.sincronizarAhora();
     (evento as RefresherCustomEvent).target.complete();
-    this.avisar('Préstamos actualizados');
+    const aviso = mensajeSincronizacion(resultado);
+    this.avisar(aviso.texto, aviso.color);
+  }
+
+  cerrarAviso(): void {
+    this.aviso.update(a => ({ ...a, abierto: false }));
   }
 
   registrarPago(prestamo: Prestamo): void {
@@ -247,9 +253,8 @@ export class PrestamosPage {
     this.menuAbierto = true;
   }
 
-  private avisar(mensaje: string): void {
-    this.mensajeToast = mensaje;
-    this.toastAbierto = false;
-    setTimeout(() => (this.toastAbierto = true));
+  private avisar(mensaje: string, color?: string): void {
+    this.aviso.set({ abierto: false, mensaje, color });
+    setTimeout(() => this.aviso.update(a => ({ ...a, abierto: true })));
   }
 }

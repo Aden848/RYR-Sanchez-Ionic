@@ -1,0 +1,62 @@
+[  0.2 s] Servidor de sincronización iniciado (servidor-ap4/server.cjs, puerto 3099)
+[  0.2 s] 
+[  0.2 s] PRUEBA 1 · Registrar datos SIN conexión
+[  2.2 s]   App: estado=pendiente · pendientes=3 · intentosFallidos=0 · última=—
+[  2.2 s]   ✔ OK    Los 3 cambios quedan pendientes en el teléfono
+[  2.2 s]   ✔ OK    Estado "pendiente" (no intenta enviar sin conexión)
+[  2.2 s]   ✔ OK    El servidor todavía no recibió nada
+[  2.2 s]   ✔ OK    Los 8 clientes están guardados en el almacenamiento local
+[  2.2 s] 
+[  2.2 s] PRUEBA 2 · Cerrar y volver a abrir la app sin conexión
+[  2.2 s]   App: estado=pendiente · pendientes=3 · intentosFallidos=0 · última=—
+[  2.2 s]   ✔ OK    Se recuperan los 8 clientes después de reiniciar
+[  2.2 s]   ✔ OK    Se recuerdan los 3 cambios pendientes después de reiniciar
+[  2.2 s] 
+[  2.2 s] PRUEBA 3 · Recuperar la conexión → sincronización automática
+[  2.2 s]   (la red cambia a "En línea"; nadie toca ningún botón)
+[  2.2 s]       servidor> Sincronizacion exitosa
+[  2.2 s]       servidor> Clientes: 8
+[  2.2 s]       servidor> Prestamos: 4
+[  2.3 s]   App: estado=al-dia · pendientes=0 · intentosFallidos=0 · última=2:03:12 a. m.
+[  2.3 s]   ✔ OK    La app sincroniza sola al volver la conexión
+[  2.3 s]   ✔ OK    El servidor recibió los 8 clientes (recibió 8)
+[  2.3 s]   ✔ OK    El servidor recibió el pago registrado sin conexión (PRE-001: 5 cuotas)
+[  2.3 s]   ✔ OK    El teléfono marca los datos como sincronizados
+[  2.3 s]   ✔ OK    La hora de la última sincronización queda guardada
+[  2.3 s] 
+[  2.3 s] PRUEBA 4 · Cambio hecho EN LÍNEA → se envía solo en ~1,5 s
+[  2.3 s]   App justo después del cambio: estado=pendiente · pendientes=1 · intentosFallidos=0 · última=2:03:12 a. m.
+[  3.8 s]       servidor> Sincronizacion exitosa
+[  3.8 s]       servidor> Clientes: 9
+[  3.8 s]       servidor> Prestamos: 4
+[  3.8 s]   App: estado=al-dia · pendientes=0 · intentosFallidos=0 · última=2:03:14 a. m.
+[  3.8 s]   ✔ OK    El cambio se sincronizó automáticamente
+[  3.8 s]   ✔ OK    El servidor tiene 9 clientes (tiene 9)
+[  3.8 s] 
+[  3.8 s] PRUEBA 5 · El servidor se cae → reintentos automáticos
+[  3.8 s]   (servidor detenido)
+[  5.4 s]   App: estado=error · pendientes=1 · intentosFallidos=1 · última=2:03:14 a. m.
+[  5.4 s]   ✔ OK    La app detecta que el servidor no responde (estado "error")
+[  5.4 s]   ✔ OK    Hay un reintento automático programado (en ~5 s)
+[ 10.4 s]   App: estado=error · pendientes=1 · intentosFallidos=2 · última=2:03:14 a. m.
+[ 10.4 s]   ✔ OK    Se hizo el 2.º intento solo; el siguiente espera más (10 s)
+[ 10.4 s]   (se vuelve a encender el servidor)
+[ 20.4 s]       servidor> Sincronizacion exitosa
+[ 20.4 s]       servidor> Clientes: 10
+[ 20.4 s]       servidor> Prestamos: 4
+[ 20.4 s]   App: estado=al-dia · pendientes=0 · intentosFallidos=0 · última=2:03:30 a. m.
+[ 20.4 s]   ✔ OK    Al volver el servidor, el reintento automático sincroniza los datos
+[ 20.4 s]   ✔ OK    El servidor tiene los 10 clientes (tiene 10)
+[ 20.4 s]   ✔ OK    El contador de intentos fallidos vuelve a 0
+[ 20.4 s] 
+[ 20.4 s] PRUEBA 6 · Se pierde la conexión con un reintento pendiente
+[ 22.1 s]   App: estado=error · pendientes=1 · intentosFallidos=1 · última=2:03:30 a. m. · próximoReintento=no
+[ 22.1 s]   ✔ OK    Sin conexión se cancela el reintento (espera a que vuelva la red)
+[ 22.1 s]   ✔ OK    El cambio sigue guardado como pendiente
+[ 22.2 s]       servidor> Sincronizacion exitosa
+[ 22.2 s]       servidor> Clientes: 11
+[ 22.2 s]       servidor> Prestamos: 4
+[ 22.3 s]   App: estado=al-dia · pendientes=0 · intentosFallidos=0 · última=2:03:32 a. m.
+[ 22.3 s]   ✔ OK    Al reconectar se envía el pendiente (11 clientes en el servidor)
+[ 22.3 s] 
+[ 22.3 s] RESULTADO: TODAS LAS PRUEBAS PASARON ✔

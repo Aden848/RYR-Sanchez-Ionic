@@ -140,3 +140,15 @@ ion-footer {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.6);
 }
+/* AP4 - Barra de conexión (componente app-estado-conexion).
+   La barra ocupa la parte de arriba y el resto de la app empieza debajo,
+   así no tapa la barra de título de las pantallas. */
+ion-app {
+  --alto-barra-estado: calc(32px + var(--ion-safe-area-top, 0px));
+}
+
+ion-split-pane {
+  top: var(--alto-barra-estado);
+  /* La barra de estado ya deja el espacio del notch del teléfono. */
+  --ion-safe-area-top: 0px;
+}

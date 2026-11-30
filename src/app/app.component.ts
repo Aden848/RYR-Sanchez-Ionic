@@ -28,6 +28,8 @@ import {
 import { filter } from 'rxjs';
 
 import { DatosService } from './services/datos.service';
+import { NetworkService } from './services/network.service';
+import { EstadoConexionComponent } from './components/estado-conexion/estado-conexion.component';
 
 interface OpcionMenu {
   titulo: string;
@@ -41,6 +43,7 @@ interface OpcionMenu {
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
   imports: [
+    EstadoConexionComponent,
     RouterLink,
     RouterLinkActive,
     IonApp,
@@ -73,6 +76,7 @@ export class AppComponent {
   constructor(
     private router: Router,
     private datos: DatosService,
+    public red: NetworkService,
   ) {
     addIcons({ gridOutline, peopleOutline, cashOutline, settingsOutline, logOutOutline, personCircleOutline });
 
