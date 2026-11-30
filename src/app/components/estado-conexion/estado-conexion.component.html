@@ -1,0 +1,48 @@
+<!-- AP4 (Rafael): barra de estado de conexión y sincronización -->
+<button
+  id="ancla-estado-red"
+  type="button"
+  [class]="'estado-red ' + tono()"
+  role="status"
+  aria-live="polite"
+  (click)="tocarBarra()">
+  @switch (tono()) {
+    @case ('comprobando') {
+      <ion-spinner name="dots"></ion-spinner>
+      <span class="titulo">Comprobando conexión…</span>
+    }
+    @case ('sin-conexion') {
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <span class="titulo">Sin conexión</span>
+    }
+    @case ('sincronizando') {
+      <ion-spinner name="crescent"></ion-spinner>
+      <span class="titulo">En línea</span>
+    }
+    @case ('error') {
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span class="titulo">En línea</span>
+    }
+    @default {
+      <ion-icon name="cloud-done-outline"></ion-icon>
+      <span class="titulo">En línea</span>
+    }
+  }
+  @if (detalle()) {
+    <span class="separador">·</span>
+    <span class="detalle">{{ detalle() }}</span>
+  }
+</button>
+
+<ion-toast
+  class="aviso-conexion"
+  [isOpen]="aviso().abierto"
+  [message]="aviso().mensaje"
+  [color]="aviso().color"
+  [icon]="aviso().icono"
+  [duration]="aviso().duracion"
+  [buttons]="aviso().botones"
+  position="top"
+  positionAnchor="ancla-estado-red"
+  (didDismiss)="cerrarAviso()">
+</ion-toast>

@@ -112,3 +112,86 @@ ion-fab-list ion-fab-button {
     grid-template-columns: 1fr;
   }
 }
+
+/* AP4 (Rafael): tarjeta de estado de sincronización */
+.tarjeta-sync {
+  margin: 16px 0 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-left: 5px solid #16a34a;
+}
+
+.tarjeta-sync.sincronizando,
+.tarjeta-sync.pendiente {
+  border-left-color: #2563eb;
+}
+
+.tarjeta-sync.error {
+  border-left-color: #d97706;
+}
+
+.tarjeta-sync.offline {
+  border-left-color: #ea580c;
+}
+
+.sync-fila {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.sync-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f2f4f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 22px;
+    color: #0b1736;
+  }
+
+  ion-spinner {
+    width: 22px;
+    height: 22px;
+    color: #2563eb;
+  }
+}
+
+.sync-texto {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 4px;
+    color: #0b1736;
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  p {
+    margin: 0 0 2px;
+    color: #555;
+    font-size: 13px;
+  }
+
+  .pendientes {
+    color: #1e40af;
+    font-weight: 600;
+  }
+
+  .reintentos {
+    color: #92400e;
+  }
+}
+
+.boton-sync {
+  margin-top: 12px;
+  --background: #0b1736;
+  --color: #ffffff;
+  --border-radius: 8px;
+}

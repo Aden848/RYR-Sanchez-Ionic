@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -45,6 +45,7 @@ import {
 
 import { LongPressDirective } from '../../gestures/long-press.directive';
 import { Cliente, DatosService } from '../../services/datos.service';
+import { mensajeSincronizacion } from '../../utils/mensaje-sincronizacion';
 
 @Component({
   selector: 'app-clientes',
@@ -82,7 +83,6 @@ import { Cliente, DatosService } from '../../services/datos.service';
 })
 export class ClientesPage {
   busqueda = '';
-  ultimaActualizacion = new Date();
 
   // Menú contextual (long-press)
   menuAbierto = false;
@@ -112,11 +112,12 @@ export class ClientesPage {
   ];
 
   // Toast con opción de deshacer
-  toast: { abierto: boolean; mensaje: string; botones: ToastButton[] } = {
+  // Toast con opción de deshacer (signal para que se actualice la pantalla al instante)
+  readonly toast = signal<{ abierto: boolean; mensaje: string; botones: ToastButton[]; color?: string }>({
     abierto: false,
     mensaje: '',
     botones: [],
-  };
+  });
 
   constructor(
     public datos: DatosService,
@@ -164,9 +165,15 @@ export class ClientesPage {
 
   /** GESTO 2 — Pull-to-refresh */
   async refrescar(evento: Event): Promise<void> {
-    this.ultimaActualizacion = await this.datos.sincronizar();
+    // AP4: sincronización real con el servidor (o aviso de modo offline).
+    const resultado = await this.datos.sincronizarAhora();
     (evento as RefresherCustomEvent).target.complete();
-    this.mostrarToast('Lista de clientes sincronizada');
+    const aviso = mensajeSincronizacion(resultado);
+    this.mostrarToast(aviso.texto, [], aviso.color);
+  }
+
+  cerrarToast(): void {
+    this.toast.update(t => ({ ...t, abierto: false }));
   }
 
   /** GESTO 1 — Swipe para eliminar (con opción de deshacer) */
@@ -216,9 +223,9 @@ export class ClientesPage {
     this.menuAbierto = true;
   }
 
-  private mostrarToast(mensaje: string, botones: ToastButton[] = []): void {
+  private mostrarToast(mensaje: string, botones: ToastButton[] = [], color?: string): void {
     // Si ya hay un toast abierto, se cierra y se vuelve a abrir con el mensaje nuevo.
-    this.toast = { abierto: false, mensaje, botones };
-    setTimeout(() => (this.toast = { ...this.toast, abierto: true }));
+    this.toast.set({ abierto: false, mensaje, botones, color });
+    setTimeout(() => this.toast.update(t => ({ ...t, abierto: true })));
   }
 }
