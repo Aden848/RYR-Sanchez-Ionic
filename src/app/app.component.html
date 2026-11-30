@@ -1,19 +1,8 @@
 <ion-app>
- <div class="estado-red"
-     [class.en-linea]="red.conectado() === true"
-     [class.sin-conexion]="red.conectado() === false"
-     role="status">
+  <!-- AP4: barra de conexión y sincronización (Rafael) -->
+  <app-estado-conexion />
 
-  @if (red.conectado() === true) {
-    <span>● En línea</span>
-  } @else if (red.conectado() === false) {
-    <span>● Sin conexión</span>
-  } @else {
-    <span>Comprobando conexión...</span>
-  }
-
-</div>
- <!--
+  <!--
     ion-split-pane: en celular el menú se oculta y se abre con el botón ☰
     o deslizando desde el borde izquierdo. En tablet / pantalla ancha
     (when="md", ≥ 768px) el menú queda fijo a la izquierda.

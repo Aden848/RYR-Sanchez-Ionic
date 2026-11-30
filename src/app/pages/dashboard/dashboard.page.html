@@ -8,20 +8,24 @@
 </ion-header>
 
 <ion-content class="dashboard-content">
-  <!-- GESTO 2: Pull-to-refresh. Jalar hacia abajo recalcula los totales. -->
+  <!-- GESTO 2: Pull-to-refresh. AP4: jalar hacia abajo sincroniza con el servidor. -->
   <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
     <ion-refresher-content
       pullingIcon="arrow-down-outline"
       pullingText="Desliza para actualizar"
       refreshingSpinner="crescent"
-      refreshingText="Actualizando totales...">
+      refreshingText="Sincronizando con el servidor...">
     </ion-refresher-content>
   </ion-refresher>
 
   <div class="dashboard-container">
     <div class="bienvenida">
       <h1>Panel Principal</h1>
-      <p>Actualizado: {{ ultimaActualizacion | date: 'shortTime' }}</p>
+      @if (datos.ultimaSincronizacion(); as ultima) {
+        <p>Última sincronización: {{ ultima | date: 'd/M/yyyy, h:mm a' }}</p>
+      } @else {
+        <p>Aún no se ha sincronizado con el servidor</p>
+      }
     </div>
 
     <!-- Componente: ion-card (resumen) -->
@@ -58,6 +62,50 @@
         </ion-card-content>
       </ion-card>
     </div>
+
+    <!-- AP4 (Rafael): estado de la sincronización -->
+    <ion-card class="tarjeta-sync" [class]="'tarjeta-sync ' + claseSync()">
+      <ion-card-content>
+        <div class="sync-fila">
+          <div class="sync-icono">
+            @if (datos.estadoSincronizacion() === 'sincronizando') {
+              <ion-spinner name="crescent"></ion-spinner>
+            } @else {
+              <ion-icon [name]="iconoSync()"></ion-icon>
+            }
+          </div>
+          <div class="sync-texto">
+            <h3>{{ tituloSync() }}</h3>
+            <p>
+              @if (datos.ultimaSincronizacion(); as ultima) {
+                Última sincronización: {{ ultima | date: 'd/M/yyyy, h:mm:ss a' }}
+              } @else {
+                Todavía no se ha enviado nada al servidor
+              }
+            </p>
+            @if (datos.cambiosPendientes() > 0) {
+              <p class="pendientes">
+                {{ datos.cambiosPendientes() }}
+                {{ datos.cambiosPendientes() === 1 ? 'cambio guardado en el teléfono' : 'cambios guardados en el teléfono' }}
+                por enviar
+              </p>
+            }
+            @if (datos.intentosFallidos() > 0 && red.conectado() === true) {
+              <p class="reintentos">Intentos fallidos: {{ datos.intentosFallidos() }} · la app reintenta sola</p>
+            }
+          </div>
+        </div>
+        <ion-button
+          expand="block"
+          size="small"
+          class="boton-sync"
+          [disabled]="red.conectado() !== true || datos.estadoSincronizacion() === 'sincronizando'"
+          (click)="sincronizarAhora()">
+          <ion-icon slot="start" name="sync-outline"></ion-icon>
+          {{ red.conectado() === false ? 'Sin conexión: se enviará al reconectar' : 'Sincronizar ahora' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
 
     <!-- Componente: ion-list (préstamos que requieren atención) -->
     <ion-card class="tarjeta-lista">
@@ -109,10 +157,12 @@
   </ion-fab>
 
   <ion-toast
-    [isOpen]="toastAbierto"
-    message="Totales actualizados"
-    [duration]="1500"
+    [isOpen]="mensaje().abierto"
+    [message]="mensaje().texto"
+    [color]="mensaje().color"
+    [icon]="mensaje().icono"
+    [duration]="2500"
     position="bottom"
-    (didDismiss)="toastAbierto = false">
+    (didDismiss)="cerrarMensaje()">
   </ion-toast>
 </ion-content>

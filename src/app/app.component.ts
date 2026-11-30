@@ -29,6 +29,8 @@ import { filter } from 'rxjs';
 
 import { DatosService } from './services/datos.service';
 import { NetworkService } from './services/network.service';
+import { EstadoConexionComponent } from './components/estado-conexion/estado-conexion.component';
+
 interface OpcionMenu {
   titulo: string;
   url: string;
@@ -41,6 +43,7 @@ interface OpcionMenu {
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
   imports: [
+    EstadoConexionComponent,
     RouterLink,
     RouterLinkActive,
     IonApp,

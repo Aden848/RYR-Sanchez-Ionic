@@ -21,7 +21,7 @@
     <ion-refresher-content
       pullingText="Desliza para actualizar"
       refreshingSpinner="crescent"
-      refreshingText="Consultando préstamos...">
+      refreshingText="Sincronizando con el servidor...">
     </ion-refresher-content>
   </ion-refresher>
 
@@ -176,10 +176,11 @@
   </ion-alert>
 
   <ion-toast
-    [isOpen]="toastAbierto"
-    [message]="mensajeToast"
+    [isOpen]="aviso().abierto"
+    [message]="aviso().mensaje"
+    [color]="aviso().color"
     [duration]="2000"
     position="bottom"
-    (didDismiss)="toastAbierto = false">
+    (didDismiss)="cerrarAviso()">
   </ion-toast>
 </ion-content>
