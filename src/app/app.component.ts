@@ -28,7 +28,7 @@ import {
 import { filter } from 'rxjs';
 
 import { DatosService } from './services/datos.service';
-
+import { NetworkService } from './services/network.service';
 interface OpcionMenu {
   titulo: string;
   url: string;
@@ -73,6 +73,7 @@ export class AppComponent {
   constructor(
     private router: Router,
     private datos: DatosService,
+    public red: NetworkService,
   ) {
     addIcons({ gridOutline, peopleOutline, cashOutline, settingsOutline, logOutOutline, personCircleOutline });
 
