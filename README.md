@@ -38,15 +38,15 @@ npx cap open android     # abre Android Studio → botón Run ▶
 ## Semana 3 (AP3): interfaces táctiles y gestos
 - **Menú lateral** `ion-menu` con `ion-split-pane` (fijo en tablet) → `src/app/app.component.*`
 - **Gestos:** swipe para eliminar, pull-to-refresh, pinch/zoom y long-press → `src/app/gestures/` y las páginas en `src/app/pages/`
-- Los entregables de la tarea están en la carpeta [`AP3/`](AP3/), con la documentación de cada parte y el guion del video.
+- Los entregables de la tarea están en la carpeta [`docs/AP3/`](docs/AP3/), con la documentación de cada parte y el guion del video.
 
 ## Semana 4 (AP4): conectividad offline, indicadores y sincronización
 - **Detección de red** (`@capacitor/network` + Angular Signals) → `src/app/services/network.service.ts`
 - **Almacenamiento local offline-first** (`@ionic/storage-angular`) → `src/app/services/storage.service.ts` y `src/app/services/datos.service.ts`
 - **Indicadores y avisos:** barra de conexión (`En línea` / `Sin conexión`, cambios pendientes, cuenta regresiva de reintento y *toasts*) → `src/app/components/estado-conexion/`
 - **Sincronización automática y manual:** envío automático al reconectar, agrupamiento de cambios (`1.5 s`), reintentos con espera creciente (`5 / 10 / 20 / 40 / 60 s`), botón *Sincronizar ahora* y *pull-to-refresh* en Dashboard, Clientes y Préstamos.
-- **Servidor local:** [`servidor-ap4/server.cjs`](servidor-ap4/server.cjs) (`GET /estado`, `POST /sincronizar` con guardado atómico).
-- **Prueba automatizada de sincronización:** carpeta [`pruebas-ap4/`](pruebas-ap4/).
+- **Servidor local:** [`servidor/server.cjs`](servidor/server.cjs) (`GET /estado`, `POST /sincronizar` con guardado atómico).
+- **Prueba automatizada de sincronización:** carpeta [`pruebas/`](pruebas/).
 
 ## Pruebas y verificación
 ```bash

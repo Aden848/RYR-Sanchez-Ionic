@@ -1,5 +1,5 @@
 // Prueba de sincronización automática (AP4 - Rafael Estevez)
-// Usa el DatosService REAL de la app (compilado) y el servidor REAL de Aden (servidor-ap4/server.cjs).
+// Usa el DatosService REAL de la app (compilado) y el servidor REAL de Aden (servidor/server.cjs).
 // Solo se simulan: el estado de la red (en línea / sin conexión) y el almacenamiento del teléfono.
 import { JSDOM } from 'jsdom';
 import { spawn } from 'node:child_process';
@@ -25,7 +25,7 @@ TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // La prueba usa su propio puerto y archivo para no tocar el servidor normal (puerto 3002).
 const PUERTO = 3099;
-const ARCHIVO_SERVIDOR = path.join(RAIZ, 'pruebas-ap4', 'compilado', 'datos-prueba.json');
+const ARCHIVO_SERVIDOR = path.join(RAIZ, 'pruebas', 'compilado', 'datos-prueba.json');
 localStorage.setItem('ryr_servidor', `http://127.0.0.1:${PUERTO}`);
 const inicio = Date.now();
 const lineas = [];
@@ -54,7 +54,7 @@ async function esperarHasta(fn, ms = 15000) {
 // ---- servidor real ----
 let servidor = null;
 async function iniciarServidor() {
-  servidor = spawn(process.execPath, [path.join(RAIZ, 'servidor-ap4', 'server.cjs')], {
+  servidor = spawn(process.execPath, [path.join(RAIZ, 'servidor', 'server.cjs')], {
     env: { ...process.env, HOST: '127.0.0.1', PORT: String(PUERTO), ARCHIVO_DATOS: ARCHIVO_SERVIDOR },
   });
   servidor.stdout.on('data', (d) => {
@@ -116,7 +116,7 @@ const resumen = (d) =>
 try {
   if (fs.existsSync(ARCHIVO_SERVIDOR)) fs.unlinkSync(ARCHIVO_SERVIDOR);
   await iniciarServidor();
-  log(`Servidor de sincronización iniciado (servidor-ap4/server.cjs, puerto ${PUERTO})`);
+  log(`Servidor de sincronización iniciado (servidor/server.cjs, puerto ${PUERTO})`);
 
   log('');
   log('PRUEBA 1 · Registrar datos SIN conexión');
@@ -212,6 +212,6 @@ try {
   await detenerServidor();
   log('');
   log(fallos === 0 ? 'RESULTADO: TODAS LAS PRUEBAS PASARON ✔' : `RESULTADO: ${fallos} verificación(es) fallaron ✘`);
-  fs.writeFileSync(path.join(RAIZ, 'pruebas-ap4', 'resultado-prueba.log'), lineas.join('\n') + '\n');
+  fs.writeFileSync(path.join(RAIZ, 'pruebas', 'resultado-prueba.log'), lineas.join('\n') + '\n');
   process.exit(fallos === 0 ? 0 : 1);
 }

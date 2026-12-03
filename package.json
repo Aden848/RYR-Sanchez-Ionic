@@ -17,8 +17,8 @@
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
-    "test:sincronizacion": "ngc -p pruebas-ap4/tsconfig.prueba.json && node --import ./pruebas-ap4/register.mjs pruebas-ap4/prueba-sincronizacion.mjs",
-    "servidor": "node servidor-ap4/server.cjs"
+    "test:sincronizacion": "ngc -p pruebas/tsconfig.prueba.json && node --import ./pruebas/register.mjs pruebas/prueba-sincronizacion.mjs",
+    "servidor": "node servidor/server.cjs"
   },
   "private": true,
   "dependencies": {
