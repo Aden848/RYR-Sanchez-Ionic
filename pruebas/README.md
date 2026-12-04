@@ -1,6 +1,6 @@
 # AP4 · Prueba de sincronización automática (Rafael Estevez)
 
-La prueba usa el `DatosService` **real** de la app y el **servidor real** (`servidor-ap4/server.cjs`).
+La prueba usa el `DatosService` **real** de la app y el **servidor real** (`servidor/server.cjs`).
 Solo se simulan el estado de la red (en línea / sin conexión) y el almacenamiento del teléfono.
 
 ## Cómo ejecutarla
@@ -11,7 +11,7 @@ npm run test:sincronizacion
 ```
 
 Tarda unos 25 segundos. El servidor de la prueba usa el puerto **3099** y su propio archivo, así que no toca
-el servidor normal (puerto 3002) ni sus datos. El resultado se guarda en `pruebas-ap4/resultado-prueba.log`.
+el servidor normal (puerto 3002) ni sus datos. El resultado se guarda en `pruebas/resultado-prueba.log`.
 
 ## Qué se comprueba
 

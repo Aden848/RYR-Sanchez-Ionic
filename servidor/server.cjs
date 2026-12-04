@@ -90,7 +90,7 @@ const servidor = http.createServer(async (req, res) => {
 
 // AP4 (Rafael): por defecto escucha en toda la red local (0.0.0.0) para que
 // también puedan sincronizar el celular por WiFi y el emulador de Android (10.0.2.2).
-// Para limitarlo a la PC: HOST=127.0.0.1 node servidor-ap4/server.cjs
+// Para limitarlo a la PC: HOST=127.0.0.1 node servidor/server.cjs
 const HOST = process.env.HOST || '0.0.0.0';
 
 servidor.listen(PORT, HOST, () => {
