@@ -1,0 +1,252 @@
+// Unidad V (Rafael Estevez): estilos de la pantalla de conectividad.
+// Usa los mismos colores del resto de la app: azul marino #0b1736 y dorado #d4af37.
+
+.barra-superior {
+  --background: #0b1736;
+  --color: #ffffff;
+  text-align: center;
+}
+
+.barra-superior ion-menu-button {
+  --color: #d4af37;
+}
+
+.conectividad-content {
+  --background: #f2f4f8;
+}
+
+.contenedor {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+
+ion-card {
+  margin: 0 0 16px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.titulo-seccion {
+  color: #0b1736;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 20px 4px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+// ---------------------------------------------------------------- estado
+
+.tarjeta-estado {
+  border-left: 5px solid #9aa3b5;
+}
+
+.tarjeta-estado.conectado {
+  border-left-color: #2dd36f;
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.estado-icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #0b1736;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.estado-icono ion-icon {
+  color: #d4af37;
+  font-size: 28px;
+}
+
+.conectado .estado-icono {
+  background: #1f8f4d;
+}
+
+.conectado .estado-icono ion-icon {
+  color: #ffffff;
+}
+
+.estado-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.estado-texto h2 {
+  color: #0b1736;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+
+.estado-texto p {
+  color: #5b6478;
+  font-size: 13px;
+  margin: 0;
+}
+
+.insignia-escuchando {
+  --background: #d4af37;
+  --color: #0b1736;
+  animation: pulso 1.6s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.boton-principal {
+  --background: #0b1736;
+  --background-activated: #1b2a52;
+  --color: #ffffff;
+  --border-radius: 10px;
+  font-weight: 600;
+}
+
+.boton-prueba {
+  --color: #8a6d12;
+}
+
+.nota {
+  color: #5b6478;
+  font-size: 12.5px;
+  line-height: 1.45;
+  margin: 12px 2px 0;
+}
+
+.icono-dispositivo {
+  color: #0b1736;
+}
+
+.campo-texto {
+  margin-top: 12px;
+}
+
+// ------------------------------------------------------------ recibido
+
+.recibido-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.recibido-encabezado ion-icon {
+  color: #1f8f4d;
+  font-size: 30px;
+}
+
+.recibido-encabezado h2 {
+  color: #0b1736;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.recibido-encabezado p {
+  color: #5b6478;
+  font-size: 12px;
+  margin: 0;
+}
+
+.recibido-datos {
+  background: #0b1736;
+  color: #e8ecf5;
+  border-radius: 10px;
+  font-size: 12px;
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  padding: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// ------------------------------------------------------------- historial
+
+.historial-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.contadores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.contador {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 10px;
+  text-align: center;
+}
+
+.contador span {
+  color: #0b1736;
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.contador small {
+  color: #5b6478;
+  font-size: 12px;
+}
+
+.contador.error span {
+  color: #c5000f;
+}
+
+.historial-vacio {
+  color: #5b6478;
+  text-align: center;
+}
+
+.historial-vacio ion-icon {
+  color: #d4af37;
+  font-size: 34px;
+}
+
+.icono-historial {
+  font-size: 26px;
+}
+
+.icono-historial.enviado {
+  color: #0b1736;
+}
+
+.icono-historial.recibido {
+  color: #1f8f4d;
+}
+
+.icono-historial.error {
+  color: #c5000f;
+}
+
+.historial-meta {
+  font-size: 11.5px !important;
+  color: #8a93a6 !important;
+}

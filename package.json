@@ -17,6 +17,7 @@
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
+    "test:transferencia": "node --experimental-strip-types --no-warnings pruebas/prueba-protocolo-transferencia.mjs",
     "test:sincronizacion": "ngc -p pruebas/tsconfig.prueba.json && node --import ./pruebas/register.mjs pruebas/prueba-sincronizacion.mjs",
     "servidor": "node servidor/server.cjs"
   },
