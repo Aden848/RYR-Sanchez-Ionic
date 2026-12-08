@@ -2,6 +2,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { BleClient } from '@capacitor-community/bluetooth-le';
+import { SERVICIO_UART } from '../utils/protocolo-transferencia';
 
 export interface DispositivoBluetooth {
   id: string;
@@ -43,7 +44,10 @@ export class BluetoothService {
       if (!Capacitor.isNativePlatform()) {
 
         // Windows y navegadores compatibles.
-        const dispositivo = await BleClient.requestDevice();
+        // Rafael: en web hay que pedir permiso para el servicio de transferencia (UART BLE).
+        const dispositivo = await BleClient.requestDevice({
+          optionalServices: [SERVICIO_UART]
+        });
 
         this.dispositivos.set([
           {
