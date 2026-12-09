@@ -1,0 +1,273 @@
+<ion-header>
+  <ion-toolbar class="barra-superior">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Conectividad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="conectividad-content">
+  <div class="contenedor">
+
+    <!-- 1. Estado de la conexión -->
+    <ion-card class="tarjeta-estado" [class.conectado]="bluetooth.conectado()">
+      <ion-card-content>
+        <div class="estado">
+          <div class="estado-icono">
+            <ion-icon name="bluetooth-outline"></ion-icon>
+          </div>
+          <div class="estado-texto">
+            @if (bluetooth.conectado()) {
+              <h2>Conectado</h2>
+              <p>{{ nombreConectado }}</p>
+            } @else {
+              <h2>Sin dispositivo conectado</h2>
+              <p>Busca un dispositivo Bluetooth para enviar o recibir datos</p>
+            }
+          </div>
+          @if (transferencia.escuchando()) {
+            <ion-badge class="insignia-escuchando">Recibiendo</ion-badge>
+          }
+        </div>
+
+        <div class="acciones">
+          <ion-button
+            expand="block"
+            class="boton-principal"
+            [disabled]="bluetooth.escaneando()"
+            (click)="buscar()">
+            @if (bluetooth.escaneando()) {
+              <ion-spinner name="crescent" slot="start"></ion-spinner>
+              Buscando…
+            } @else {
+              <ion-icon name="search-outline" slot="start"></ion-icon>
+              Buscar dispositivos
+            }
+          </ion-button>
+
+          @if (bluetooth.conectado()) {
+            <ion-button expand="block" fill="outline" color="danger" (click)="desconectar()">
+              <ion-icon name="unlink-outline" slot="start"></ion-icon>
+              Desconectar
+            </ion-button>
+          }
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- 2. Dispositivos encontrados -->
+    @if (bluetooth.dispositivos().length > 0) {
+      <h3 class="titulo-seccion">Dispositivos encontrados</h3>
+      <ion-card>
+        <ion-list lines="full">
+          @for (dispositivo of bluetooth.dispositivos(); track dispositivo.id) {
+            <ion-item>
+              <ion-icon name="bluetooth-outline" slot="start" class="icono-dispositivo"></ion-icon>
+              <ion-label>
+                <h3>{{ dispositivo.nombre }}</h3>
+                <p>
+                  {{ dispositivo.id }}
+                  @if (dispositivo.rssi !== undefined) {
+                    · señal {{ dispositivo.rssi }} dBm
+                  }
+                </p>
+              </ion-label>
+              @if (bluetooth.conectado() === dispositivo.id) {
+                <ion-badge slot="end" color="success">Conectado</ion-badge>
+              } @else {
+                <ion-button
+                  slot="end"
+                  size="small"
+                  [disabled]="conectando() !== null"
+                  (click)="conectar(dispositivo.id, dispositivo.nombre)">
+                  @if (conectando() === dispositivo.id) {
+                    <ion-spinner name="dots"></ion-spinner>
+                  } @else {
+                    <ion-icon name="link-outline" slot="start"></ion-icon>
+                    Conectar
+                  }
+                </ion-button>
+              }
+            </ion-item>
+          }
+        </ion-list>
+      </ion-card>
+    }
+
+    <!-- 3. Envío y recepción -->
+    <h3 class="titulo-seccion">Transferencia de datos</h3>
+    <ion-card>
+      <ion-card-content>
+        <ion-select
+          label="Datos a enviar"
+          labelPlacement="stacked"
+          interface="popover"
+          fill="outline"
+          [value]="tipoSeleccionado()"
+          (ionChange)="cambiarTipo($event.detail.value)">
+          @for (opcion of opcionesContenido; track opcion.tipo) {
+            <ion-select-option [value]="opcion.tipo">{{ opcion.nombre }}</ion-select-option>
+          }
+        </ion-select>
+
+        @if (tipoSeleccionado() === 'texto') {
+          <ion-textarea
+            class="campo-texto"
+            label="Mensaje"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="Escribe el mensaje…"
+            [maxlength]="200"
+            [counter]="true"
+            [autoGrow]="true"
+            [value]="textoLibre()"
+            (ionInput)="cambiarTexto($event.detail.value)">
+          </ion-textarea>
+        }
+
+        <div class="acciones">
+          <ion-button
+            expand="block"
+            class="boton-principal"
+            [disabled]="!bluetooth.conectado() || transferencia.enviando()"
+            (click)="enviar()">
+            @if (transferencia.enviando()) {
+              <ion-spinner name="crescent" slot="start"></ion-spinner>
+              Enviando…
+            } @else {
+              <ion-icon name="send-outline" slot="start"></ion-icon>
+              Enviar datos
+            }
+          </ion-button>
+
+          <ion-button
+            expand="block"
+            fill="outline"
+            [color]="transferencia.escuchando() ? 'danger' : 'primary'"
+            [disabled]="!bluetooth.conectado()"
+            (click)="alternarRecepcion()">
+            <ion-icon [name]="transferencia.escuchando() ? 'close-circle-outline' : 'radio-outline'" slot="start"></ion-icon>
+            {{ transferencia.escuchando() ? 'Dejar de recibir' : 'Recibir datos' }}
+          </ion-button>
+
+          <ion-button
+            expand="block"
+            fill="clear"
+            class="boton-prueba"
+            [disabled]="transferencia.enviando()"
+            (click)="probar()">
+            <ion-icon name="flask-outline" slot="start"></ion-icon>
+            Probar sin dispositivo
+          </ion-button>
+        </div>
+
+        @if (!bluetooth.conectado()) {
+          <p class="nota">
+            Para enviar o recibir, conecta un dispositivo con el servicio UART BLE
+            (por ejemplo, la app nRF Connect o un módulo ESP32).
+            "Probar sin dispositivo" hace el mismo proceso dentro del teléfono.
+          </p>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <!-- 4. Último dato recibido -->
+    @if (transferencia.ultimoRecibido(); as recibido) {
+      <h3 class="titulo-seccion">Último dato recibido</h3>
+      <ion-card>
+        <ion-card-content>
+          <div class="recibido-encabezado">
+            <ion-icon name="arrow-down-circle-outline"></ion-icon>
+            <div>
+              <h2>{{ nombreContenido(recibido.tipo) }}</h2>
+              <p>{{ recibido.origen }} · {{ recibido.fecha | date: 'd/M/yyyy, h:mm a' }}</p>
+            </div>
+          </div>
+          <pre class="recibido-datos">{{ textoRecibido() }}</pre>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- 5. Historial (Ionic Storage) -->
+    <div class="historial-encabezado">
+      <h3 class="titulo-seccion">Historial</h3>
+      @if (transferencia.historial().length > 0) {
+        <ion-button fill="clear" size="small" color="danger" (click)="alertaBorrarAbierta.set(true)">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Borrar
+        </ion-button>
+      }
+    </div>
+
+    <div class="contadores">
+      <div class="contador">
+        <span>{{ transferencia.totalEnviados() }}</span>
+        <small>Enviados</small>
+      </div>
+      <div class="contador">
+        <span>{{ transferencia.totalRecibidos() }}</span>
+        <small>Recibidos</small>
+      </div>
+      <div class="contador error">
+        <span>{{ transferencia.totalErrores() }}</span>
+        <small>Errores</small>
+      </div>
+    </div>
+
+    <ion-card>
+      @if (transferencia.historial().length === 0) {
+        <ion-card-content class="historial-vacio">
+          <ion-icon name="time-outline"></ion-icon>
+          <p>Todavía no hay envíos ni recepciones.</p>
+        </ion-card-content>
+      } @else {
+        <ion-list lines="full">
+          @for (registro of transferencia.historial(); track registro.id) {
+            <ion-item>
+              <ion-icon
+                slot="start"
+                [name]="registro.estado === 'error' ? 'alert-circle-outline' : registro.direccion === 'enviado' ? 'arrow-up-circle-outline' : 'arrow-down-circle-outline'"
+                [class]="'icono-historial ' + (registro.estado === 'error' ? 'error' : registro.direccion)">
+              </ion-icon>
+              <ion-label>
+                <h3>
+                  {{ registro.direccion === 'enviado' ? 'Enviado' : 'Recibido' }}: {{ registro.contenido }}
+                </h3>
+                <p>{{ registro.detalle }}</p>
+                <p class="historial-meta">
+                  {{ registro.dispositivo }} · {{ registro.bytes }} bytes · {{ registro.fecha | date: 'd/M/yyyy, h:mm:ss a' }}
+                </p>
+              </ion-label>
+              @if (registro.estado === 'error') {
+                <ion-badge slot="end" color="danger">Error</ion-badge>
+              } @else if (registro.simulado) {
+                <ion-badge slot="end" color="medium">Prueba</ion-badge>
+              } @else {
+                <ion-badge slot="end" color="success">Éxito</ion-badge>
+              }
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </ion-card>
+  </div>
+
+  <ion-alert
+    [isOpen]="alertaBorrarAbierta()"
+    header="Borrar historial"
+    message="Se borrarán todos los registros de envíos y recepciones guardados en el teléfono."
+    [buttons]="botonesBorrar"
+    (didDismiss)="alertaBorrarAbierta.set(false)">
+  </ion-alert>
+
+  <ion-toast
+    [isOpen]="aviso().abierto"
+    [message]="aviso().mensaje"
+    [color]="aviso().color"
+    [icon]="aviso().icono"
+    [duration]="3000"
+    position="bottom"
+    (didDismiss)="cerrarAviso()">
+  </ion-toast>
+</ion-content>

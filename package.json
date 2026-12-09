@@ -17,6 +17,7 @@
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
+    "test:transferencia": "node --experimental-strip-types --no-warnings pruebas/prueba-protocolo-transferencia.mjs",
     "test:sincronizacion": "ngc -p pruebas/tsconfig.prueba.json && node --import ./pruebas/register.mjs pruebas/prueba-sincronizacion.mjs",
     "servidor": "node servidor/server.cjs"
   },
@@ -28,6 +29,7 @@
     "@angular/forms": "22.2.5",
     "@angular/platform-browser": "22.2.5",
     "@angular/router": "22.2.5",
+    "@capacitor-community/bluetooth-le": "8.4.0",
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.2",

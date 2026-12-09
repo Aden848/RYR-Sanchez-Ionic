@@ -18,6 +18,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  bluetoothOutline,
   cashOutline,
   gridOutline,
   logOutOutline,
@@ -70,6 +71,8 @@ export class AppComponent {
     { titulo: 'Panel principal', url: '/dashboard', icono: 'grid-outline' },
     { titulo: 'Clientes', url: '/clientes', icono: 'people-outline', contador: () => this.datos.clientes.length },
     { titulo: 'Préstamos', url: '/prestamos', icono: 'cash-outline', contador: () => this.datos.prestamosActivos },
+    // Unidad V (Rafael): conectividad y transferencia de datos por Bluetooth.
+    { titulo: 'Conectividad', url: '/conectividad', icono: 'bluetooth-outline' },
     { titulo: 'Configuración', url: '/configuracion', icono: 'settings-outline' },
   ];
 
@@ -78,7 +81,7 @@ export class AppComponent {
     private datos: DatosService,
     public red: NetworkService,
   ) {
-    addIcons({ gridOutline, peopleOutline, cashOutline, settingsOutline, logOutOutline, personCircleOutline });
+    addIcons({ bluetoothOutline, gridOutline, peopleOutline, cashOutline, settingsOutline, logOutOutline, personCircleOutline });
 
     this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe((e) => {
       const ruta = e.urlAfterRedirects;

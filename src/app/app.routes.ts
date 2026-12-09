@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/prestamos/prestamos.page').then((m) => m.PrestamosPage),
   },
   {
+    // Unidad V (Rafael): pantalla de conectividad Bluetooth.
+    path: 'conectividad',
+    loadComponent: () => import('./pages/conectividad/conectividad.page').then((m) => m.ConectividadPage),
+  },
+  {
     path: 'configuracion',
     loadComponent: () => import('./pages/configuracion/configuracion.page').then((m) => m.ConfiguracionPage),
   },
