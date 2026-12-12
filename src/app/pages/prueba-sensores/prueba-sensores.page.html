@@ -1,0 +1,84 @@
+
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>R Y R Sánchez - Sensores</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Acelerómetro</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <p>Unidad VI - Servicios de localización y sensores</p>
+
+      <div class="ejes">
+        <div class="eje eje-x">
+          <h2>Eje X</h2>
+          <strong>
+            {{ (sensores.aceleracion()?.x | number:'1.2-2') ?? '—' }}
+          </strong>
+          <p>m/s²</p>
+        </div>
+
+        <div class="eje eje-y">
+          <h2>Eje Y</h2>
+          <strong>
+            {{ (sensores.aceleracion()?.y | number:'1.2-2') ?? '—' }}
+          </strong>
+          <p>m/s²</p>
+        </div>
+
+        <div class="eje eje-z">
+          <h2>Eje Z</h2>
+          <strong>
+            {{ (sensores.aceleracion()?.z | number:'1.2-2') ?? '—' }}
+          </strong>
+          <p>m/s²</p>
+        </div>
+      </div>
+
+      <ion-button
+        expand="block"
+        (click)="iniciar()"
+        [disabled]="sensores.activo() || sensores.cargando()">
+        Iniciar acelerómetro
+      </ion-button>
+
+      <ion-button
+        expand="block"
+        color="danger"
+        (click)="detener()"
+        [disabled]="!sensores.activo() || sensores.cargando()">
+        Detener acelerómetro
+      </ion-button>
+
+      <div class="estado">
+        @if (sensores.cargando()) {
+          <p>Procesando...</p>
+        } @else if (sensores.activo()) {
+          @if (sensores.aceleracion()) {
+            <p>Sensor activo - Datos recibidos</p>
+          } @else {
+            <p>Esperando datos del sensor...</p>
+          }
+        } @else {
+          <p>Sensor detenido</p>
+        }
+
+        @if (sensores.error()) {
+          <p class="error">{{ sensores.error() }}</p>
+        }
+      </div>
+
+      <p>
+        Mueve o inclina el dispositivo para observar
+        los cambios en los tres ejes.
+      </p>
+
+      <p>Lecturas de aceleración incluyendo la gravedad.</p>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

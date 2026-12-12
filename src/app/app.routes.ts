@@ -31,4 +31,8 @@ export const routes: Routes = [
     path: 'configuracion',
     loadComponent: () => import('./pages/configuracion/configuracion.page').then((m) => m.ConfiguracionPage),
   },
+  {
+    path: 'prueba-sensores',
+    loadComponent: () => import('./pages/prueba-sensores/prueba-sensores.page').then((m) => m.PruebaSensoresPage),
+  },
 ];

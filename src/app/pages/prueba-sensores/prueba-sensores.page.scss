@@ -1,0 +1,48 @@
+ion-card {
+  border-radius: 16px;
+}
+
+.ejes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 24px 0;
+}
+
+.eje {
+  padding: 16px 4px;
+  border-radius: 12px;
+  text-align: center;
+  background: var(--ion-color-light);
+}
+
+.eje strong {
+  display: block;
+  font-size: 22px;
+  margin: 12px 0;
+}
+
+.eje-x {
+  color: #dc2626;
+}
+
+.eje-y {
+  color: #15803d;
+}
+
+.eje-z {
+  color: #2563eb;
+}
+
+.estado {
+  padding: 15px;
+  margin: 15px 0;
+  border-radius: 10px;
+  background: var(--ion-color-light);
+  color: var(--ion-color-dark);
+}
+
+.error {
+  color: var(--ion-color-danger);
+  font-weight: bold;
+}
