@@ -3,6 +3,7 @@
 // distancias con la fórmula de Haversine y geofencing por zonas.
 import { AfterViewInit, Component, ElementRef, OnDestroy, effect, inject, signal, viewChild } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import {
   AlertButton,
   AlertInput,
@@ -63,6 +64,7 @@ interface Aviso {
   styleUrls: ['./localizacion.page.scss'],
   standalone: true,
   imports: [
+    RouterLink,
     DatePipe,
     DecimalPipe,
     IonHeader,
