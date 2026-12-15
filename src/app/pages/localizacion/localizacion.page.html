@@ -1,0 +1,217 @@
+<ion-header>
+  <ion-toolbar class="barra-superior">
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Localización</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="localizacion-content">
+  <div class="contenedor">
+    <!-- 1. Mapa (Leaflet + OpenStreetMap) -->
+    <ion-card class="tarjeta-mapa">
+      <div class="mapa" #mapa [class.modo-activo]="modo() !== 'normal'"></div>
+
+      @if (modo() === 'agregar') {
+        <div class="banda-modo agregar">
+          <ion-icon name="pin-outline"></ion-icon>
+          Toca el mapa donde quieres la zona
+          <ion-button fill="clear" size="small" (click)="modo.set('normal')">Cancelar</ion-button>
+        </div>
+      } @else if (modo() === 'simular') {
+        <div class="banda-modo simular">
+          <ion-icon name="flask-outline"></ion-icon>
+          Modo prueba: toca el mapa para mover tu posición
+          <ion-button fill="clear" size="small" (click)="salirDeModoPrueba()">Salir</ion-button>
+        </div>
+      }
+
+      <div class="botones-mapa">
+        <ion-button class="boton-principal" [disabled]="buscando()" (click)="obtenerUbicacion()">
+          @if (buscando()) {
+            <ion-spinner name="crescent" slot="start"></ion-spinner>
+            Buscando…
+          } @else {
+            <ion-icon name="locate-outline" slot="start"></ion-icon>
+            Mi ubicación
+          }
+        </ion-button>
+
+        <ion-button fill="outline" [color]="geo.rastreando() ? 'danger' : 'primary'" (click)="alternarRastreo()">
+          <ion-icon [name]="geo.rastreando() ? 'stop-circle-outline' : 'navigate-outline'" slot="start"></ion-icon>
+          {{ geo.rastreando() ? 'Detener' : 'Seguir' }}
+        </ion-button>
+
+        <ion-button fill="clear" (click)="centrar()">
+          <ion-icon name="location-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-card>
+
+    <!-- 2. Ubicación actual -->
+    <ion-card>
+      <ion-card-content>
+        <div class="datos-ubicacion">
+          <div class="dato">
+            <small>Latitud</small>
+            <strong>{{ geocercas.posicion() ? (geocercas.posicion()!.latitud | number: '1.5-5') : '—' }}</strong>
+          </div>
+          <div class="dato">
+            <small>Longitud</small>
+            <strong>{{ geocercas.posicion() ? (geocercas.posicion()!.longitud | number: '1.5-5') : '—' }}</strong>
+          </div>
+          <div class="dato">
+            <small>Precisión</small>
+            <strong>
+              @if (geocercas.posicion()?.simulada) {
+                Prueba
+              } @else if (geocercas.posicion()?.precision) {
+                ± {{ geocercas.posicion()!.precision! | number: '1.0-0' }} m
+              } @else {
+                —
+              }
+            </strong>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip" [class.ok]="geo.permiso() === 'concedido'" [class.mal]="geo.permiso() === 'denegado'">
+            Permiso: {{ textoPermiso() }}
+          </span>
+          <span class="chip" [class.ok]="geo.rastreando()">
+            {{ geo.rastreando() ? 'Siguiendo tu ubicación' : 'Seguimiento apagado' }}
+          </span>
+          @if (geocercas.posicion()?.simulada) {
+            <span class="chip prueba">Posición de prueba</span>
+          }
+        </div>
+
+        @if (geo.error()) {
+          <p class="error-gps">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            {{ geo.error() }}
+          </p>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <!-- 3. Geofencing -->
+    <div class="encabezado-seccion">
+      <h3 class="titulo-seccion">Zonas (geofencing)</h3>
+      <span class="resumen-zonas">{{ geocercas.zonasDentro() }} de {{ geocercas.zonas().length }} dentro</span>
+    </div>
+
+    <ion-card>
+      <ion-card-content>
+        <div class="botones-zona">
+          <ion-button size="small" class="boton-principal" (click)="agregarEnMiUbicacion()">
+            <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+            En mi ubicación
+          </ion-button>
+          <ion-button size="small" fill="outline" [class.activo]="modo() === 'agregar'" (click)="alternarModo('agregar')">
+            <ion-icon name="pin-outline" slot="start"></ion-icon>
+            Tocar en el mapa
+          </ion-button>
+          <ion-button size="small" fill="clear" class="boton-prueba" (click)="alternarModo('simular')">
+            <ion-icon name="flask-outline" slot="start"></ion-icon>
+            Modo prueba
+          </ion-button>
+        </div>
+
+        @if (geocercas.resultados().length === 0) {
+          <p class="vacio">
+            Crea una zona (por ejemplo, la casa de un cliente). La app avisará cuando entres o salgas de ella.
+          </p>
+        }
+      </ion-card-content>
+
+      @if (geocercas.resultados().length > 0) {
+        <ion-list lines="full">
+          @for (r of geocercas.resultados(); track r.geocerca.id) {
+            <ion-item button [detail]="false" (click)="verZona(r.geocerca.latitud, r.geocerca.longitud, r.geocerca.radio)">
+              <div slot="start" class="punto-zona" [class.dentro]="r.estado === 'dentro'"></div>
+              <ion-label>
+                <h3>{{ r.geocerca.nombre }}</h3>
+                <p>Radio {{ formatearDistancia(r.geocerca.radio) }} · a {{ formatearDistancia(r.distancia) }}</p>
+              </ion-label>
+              <ion-badge slot="end" [color]="r.estado === 'dentro' ? 'success' : 'medium'">
+                {{ r.estado === 'dentro' ? 'Dentro' : 'Fuera' }}
+              </ion-badge>
+              <ion-button
+                slot="end"
+                fill="clear"
+                color="danger"
+                aria-label="Eliminar zona"
+                (click)="$event.stopPropagation(); eliminarZona(r.geocerca.id, r.geocerca.nombre)">
+                <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </ion-card>
+
+    <!-- 4. Eventos de entrada y salida -->
+    <div class="encabezado-seccion">
+      <h3 class="titulo-seccion">Entradas y salidas</h3>
+      @if (geocercas.eventos().length > 0) {
+        <ion-button fill="clear" size="small" color="danger" (click)="alertaEventosAbierta.set(true)">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Borrar
+        </ion-button>
+      }
+    </div>
+
+    <ion-card>
+      @if (geocercas.eventos().length === 0) {
+        <ion-card-content>
+          <p class="vacio">Todavía no hay entradas ni salidas registradas.</p>
+        </ion-card-content>
+      } @else {
+        <ion-list lines="full">
+          @for (evento of geocercas.eventos(); track evento.id) {
+            <ion-item>
+              <ion-icon
+                slot="start"
+                [name]="evento.tipo === 'entrada' ? 'enter-outline' : 'exit-outline'"
+                [class]="'icono-evento ' + evento.tipo">
+              </ion-icon>
+              <ion-label>
+                <h3>{{ evento.tipo === 'entrada' ? 'Entrada a' : 'Salida de' }} {{ evento.nombre }}</h3>
+                <p>{{ evento.fecha | date: 'd/M/yyyy, h:mm:ss a' }} · a {{ formatearDistancia(evento.distancia) }} del centro</p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </ion-card>
+  </div>
+
+  <ion-alert
+    [isOpen]="alertaZonaAbierta()"
+    header="Nueva zona"
+    subHeader="Radios sugeridos: 50, 100, 200, 500 o 1000 m"
+    [inputs]="inputsZona"
+    [buttons]="botonesZona"
+    (didDismiss)="cerrarAlertaZona()">
+  </ion-alert>
+
+  <ion-alert
+    [isOpen]="alertaEventosAbierta()"
+    header="Borrar eventos"
+    message="Se borrará el registro de entradas y salidas guardado en el teléfono."
+    [buttons]="botonesEventos"
+    (didDismiss)="alertaEventosAbierta.set(false)">
+  </ion-alert>
+
+  <ion-toast
+    [isOpen]="aviso().abierto"
+    [message]="aviso().mensaje"
+    [color]="aviso().color"
+    [icon]="aviso().icono"
+    [duration]="3000"
+    position="bottom"
+    (didDismiss)="cerrarAviso()">
+  </ion-toast>
+</ion-content>

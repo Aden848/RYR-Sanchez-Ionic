@@ -28,6 +28,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/conectividad/conectividad.page').then((m) => m.ConectividadPage),
   },
   {
+    // Unidad VI (Rafael): mapa interactivo y geofencing.
+    path: 'localizacion',
+    loadComponent: () => import('./pages/localizacion/localizacion.page').then((m) => m.LocalizacionPage),
+  },
+  {
     path: 'configuracion',
     loadComponent: () => import('./pages/configuracion/configuracion.page').then((m) => m.ConfiguracionPage),
   },

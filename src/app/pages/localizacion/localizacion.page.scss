@@ -1,0 +1,156 @@
+// Unidad VI (Rafael Estevez): pantalla de localización. Colores de la app: #0b1736 y #d4af37.
+.barra-superior {
+  --background: #0b1736;
+  --color: #fff;
+  text-align: center;
+}
+.barra-superior ion-menu-button {
+  --color: #d4af37;
+}
+.localizacion-content {
+  --background: #f2f4f8;
+}
+.contenedor {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 12px 40px;
+}
+ion-card {
+  margin: 0 0 14px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.mapa {
+  height: 44vh;
+  min-height: 260px;
+  z-index: 0;
+}
+.mapa.modo-activo {
+  cursor: crosshair;
+}
+.banda-modo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 13px;
+  &.agregar {
+    background: #e8edff;
+    color: #0b1736;
+  }
+  &.simular {
+    background: #fbf3d9;
+    color: #6b5410;
+  }
+  ion-button {
+    margin-left: auto;
+  }
+}
+.botones-mapa,
+.botones-zona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+}
+.botones-zona {
+  padding: 0;
+}
+.boton-principal {
+  --background: #0b1736;
+  --color: #fff;
+  --border-radius: 10px;
+  font-weight: 600;
+}
+.boton-prueba {
+  --color: #8a6d12;
+}
+.activo {
+  --background: #e8edff;
+}
+.datos-ubicacion {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.dato small {
+  display: block;
+  color: #5b6478;
+  font-size: 12px;
+}
+.dato strong {
+  color: #0b1736;
+  font-size: 15px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.chip {
+  background: #eef0f5;
+  border-radius: 12px;
+  color: #5b6478;
+  font-size: 12px;
+  padding: 4px 10px;
+  &.ok {
+    background: #dff6e8;
+    color: #1f8f4d;
+  }
+  &.mal {
+    background: #fde2e4;
+    color: #c5000f;
+  }
+  &.prueba {
+    background: #fbf3d9;
+    color: #6b5410;
+  }
+}
+.error-gps {
+  display: flex;
+  gap: 6px;
+  color: #c5000f;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.encabezado-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.titulo-seccion {
+  color: #0b1736;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 16px 4px 8px;
+  text-transform: uppercase;
+}
+.resumen-zonas,
+.vacio {
+  color: #5b6478;
+  font-size: 13px;
+}
+.vacio {
+  margin: 12px 0 0;
+}
+.punto-zona {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3b5bdb;
+  &.dentro {
+    background: #2dd36f;
+  }
+}
+.icono-evento {
+  font-size: 24px;
+  &.entrada {
+    color: #1f8f4d;
+  }
+  &.salida {
+    color: #c5000f;
+  }
+}
