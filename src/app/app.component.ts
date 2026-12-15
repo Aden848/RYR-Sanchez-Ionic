@@ -22,6 +22,7 @@ import {
   cashOutline,
   gridOutline,
   logOutOutline,
+  mapOutline,
   peopleOutline,
   personCircleOutline,
   settingsOutline,
@@ -73,6 +74,8 @@ export class AppComponent {
     { titulo: 'Préstamos', url: '/prestamos', icono: 'cash-outline', contador: () => this.datos.prestamosActivos },
     // Unidad V (Rafael): conectividad y transferencia de datos por Bluetooth.
     { titulo: 'Conectividad', url: '/conectividad', icono: 'bluetooth-outline' },
+    // Unidad VI (Rafael): mapa interactivo y geofencing.
+    { titulo: 'Localización', url: '/localizacion', icono: 'map-outline' },
     { titulo: 'Configuración', url: '/configuracion', icono: 'settings-outline' },
   ];
 
@@ -81,7 +84,7 @@ export class AppComponent {
     private datos: DatosService,
     public red: NetworkService,
   ) {
-    addIcons({ bluetoothOutline, gridOutline, peopleOutline, cashOutline, settingsOutline, logOutOutline, personCircleOutline });
+    addIcons({ bluetoothOutline, gridOutline, mapOutline, peopleOutline, cashOutline, settingsOutline, logOutOutline, personCircleOutline });
 
     this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe((e) => {
       const ruta = e.urlAfterRedirects;
