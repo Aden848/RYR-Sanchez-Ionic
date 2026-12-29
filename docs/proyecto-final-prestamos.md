@@ -1,18 +1,18 @@
-\# Proyecto final — R Y R Sánchez
+# Proyecto final — R Y R Sánchez
 
 
 
-\*\*Asignatura:\*\* Programación de dispositivos móviles  
+**Asignatura:** Programación de dispositivos móviles
 
-\*\*Responsable:\*\* Aden Sánchez  
+**Responsable:** Aden Sánchez
 
-\*\*Matrícula:\*\* 100076641  
+**Matrícula:** 100076641
 
-\*\*Equipo:\*\* PAR
+**Equipo:** PAR
 
 
 
-\## Objetivo
+## Objetivo
 
 
 
@@ -20,31 +20,31 @@ Mejorar el módulo de gestión de préstamos y pagos de la aplicación móvil R 
 
 
 
-\## Funcionalidades implementadas
+## Funcionalidades implementadas
 
 
 
-\- Validación de los datos al crear préstamos.
+- Validación de los datos al crear préstamos.
 
-\- Cálculo del interés mensual del 20 % sobre el capital pendiente.
+- Cálculo del interés mensual del 20 % sobre el capital pendiente.
 
-\- Distribución del capital entre las cuotas mensuales.
+- Distribución del capital entre las cuotas mensuales.
 
-\- Visualización del capital, intereses y saldo pendiente.
+- Visualización del capital, intereses y saldo pendiente.
 
-\- Confirmación del importe antes de registrar un pago.
+- Confirmación del importe antes de registrar un pago.
 
-\- Liquidación automática al completar todas las cuotas.
+- Liquidación automática al completar todas las cuotas.
 
-\- Prevención de pagos adicionales en préstamos saldados.
+- Prevención de pagos adicionales en préstamos saldados.
 
-\- Compatibilidad con los préstamos registrados anteriormente.
+- Compatibilidad con los préstamos registrados anteriormente.
 
-\- Persistencia de datos mediante el almacenamiento local.
+- Persistencia de datos mediante el almacenamiento local.
 
 
 
-\## Prueba de funcionamiento
+## Prueba de funcionamiento
 
 
 
@@ -70,7 +70,7 @@ El total de intereses fue de RD$3,600 y el total pagado de RD$15,600.
 
 
 
-\## Pruebas automatizadas
+## Pruebas automatizadas
 
 
 
@@ -78,17 +78,17 @@ Se implementaron 15 verificaciones utilizando el servicio real de datos y un alm
 
 
 
-\- Pruebas ejecutadas: 15.
+- Pruebas ejecutadas: 15.
 
-\- Pruebas aprobadas: 15.
+- Pruebas aprobadas: 15.
 
-\- Pruebas fallidas: 0.
+- Pruebas fallidas: 0.
 
-\- Porcentaje de éxito: 100 %.
+- Porcentaje de éxito: 100 %.
 
 
 
-\## Ejecución de las pruebas
+## Ejecución de las pruebas
 
 
 
@@ -102,7 +102,7 @@ node --import ./pruebas/register.mjs pruebas/prueba-prestamos.mjs
 
 
 
-\## Resultados
+## Resultados
 
 
 
@@ -114,9 +114,8 @@ El cálculo utiliza un plan mensual de cuotas sin capitalización de intereses. 
 
 
 
-\## Conclusión
+## Conclusión
 
 
 
 Las mejoras realizadas permiten gestionar los préstamos de manera más organizada, controlar los pagos, reducir errores de registro y conocer el saldo pendiente de cada préstamo.
-
