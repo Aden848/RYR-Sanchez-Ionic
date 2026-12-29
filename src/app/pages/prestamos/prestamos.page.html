@@ -41,7 +41,7 @@
           <div class="encabezado-prestamo">
             <div>
               <ion-card-title>{{ prestamo.cliente }}</ion-card-title>
-              <ion-card-subtitle>{{ prestamo.codigo }}</ion-card-subtitle>
+              <ion-card-subtitle>{{ prestamo.codigo }} · {{ prestamo.modalidad === 'mensual' ? 'Interés mensual 20 %' : 'Plan anterior' }}</ion-card-subtitle>
             </div>
             <ion-badge [color]="colorEstado(prestamo.estado)">{{ prestamo.estado }}</ion-badge>
           </div>
@@ -58,16 +58,35 @@
 
           <ion-list lines="inset" class="detalle">
             <ion-item>
-              <ion-label>Capital</ion-label>
+              <ion-label>Capital original</ion-label>
               <ion-note slot="end">{{ formatoMoneda(prestamo.capital) }}</ion-note>
             </ion-item>
             <ion-item>
-              <ion-label>Intereses</ion-label>
+              <ion-label>Intereses totales</ion-label>
               <ion-note slot="end">{{ formatoMoneda(prestamo.intereses) }}</ion-note>
             </ion-item>
-            <ion-item lines="none" class="saldo">
-              <ion-label>Saldo total</ion-label>
+            <ion-item>
+              <ion-label>Total del préstamo</ion-label>
               <ion-note slot="end">{{ formatoMoneda(prestamo.capital + prestamo.intereses) }}</ion-note>
+            </ion-item>
+
+            <ion-item>
+              <ion-label>Capital pendiente</ion-label>
+              <ion-note slot="end">{{ formatoMoneda(capitalPendiente(prestamo)) }}</ion-note>
+            </ion-item>
+            <ion-item>
+              <ion-label>Intereses pendientes</ion-label>
+              <ion-note slot="end">{{ formatoMoneda(interesesPendientes(prestamo)) }}</ion-note>
+            </ion-item>
+            @if (prestamo.estado !== 'Pagado') {
+              <ion-item>
+                <ion-label>Próxima cuota</ion-label>
+                <ion-note slot="end">{{ formatoMoneda(proximaCuota(prestamo)) }}</ion-note>
+              </ion-item>
+            }
+            <ion-item lines="none" class="saldo">
+              <ion-label>Saldo pendiente</ion-label>
+              <ion-note slot="end">{{ formatoMoneda(saldoPendiente(prestamo)) }}</ion-note>
             </ion-item>
           </ion-list>
 
@@ -79,7 +98,7 @@
             <ion-button
               size="small"
               class="boton-pago"
-              [disabled]="prestamo.estado === 'Pagado'"
+              [disabled]="prestamo.estado === 'Pagado' || prestamo.cuotasPagadas >= prestamo.cuotasTotales"
               (click)="registrarPago(prestamo)">
               <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
               Registrar pago
@@ -169,10 +188,18 @@
   <ion-alert
     [isOpen]="alertaNuevoAbierta"
     header="Nuevo préstamo"
-    subHeader="Interés fijo de 20 % (demostración)"
+    subHeader="20 % mensual sobre capital pendiente · Cuotas mensuales"
     [inputs]="camposNuevo"
     [buttons]="botonesNuevo"
     (didDismiss)="alertaNuevoAbierta = false">
+  </ion-alert>
+
+  <ion-alert
+    [isOpen]="alertaPagoAbierta"
+    header="Confirmar pago"
+    [message]="mensajePago"
+    [buttons]="botonesConfirmarPago"
+    (didDismiss)="alertaPagoAbierta = false; prestamoPago = null">
   </ion-alert>
 
   <ion-toast
