@@ -19,8 +19,8 @@ export interface Prestamo {
   cuotasPagadas: number;
   cuotasTotales: number;
   estado: 'Activo' | 'Pagado' | 'Atrasado';
+  modalidad?: 'mensual';
 }
-
 interface DatosLocales {
   clientes: Cliente[];
   prestamos: Prestamo[];
@@ -234,13 +234,72 @@ export class DatosService {
     return this.prestamos.filter(p => p.estado !== 'Pagado').length;
   }
 
-  get capitalPendiente(): number {
-    return this.prestamos.filter(p => p.estado !== 'Pagado').reduce((total, p) => total + p.capital, 0);
+ resumenPrestamo(prestamo: Prestamo) {
+  const n = prestamo.cuotasTotales;
+  const pagadas = prestamo.estado === 'Pagado'
+    ? n
+    : prestamo.cuotasPagadas;
+
+  const capital = Math.round(prestamo.capital * 100);
+  const intereses = Math.round(prestamo.intereses * 100);
+
+  let capitalRestante = 0;
+  let interesesRestantes = 0;
+  let proximaCuota = 0;
+
+  if (prestamo.modalidad === 'mensual') {
+    const base = Math.floor(capital / n);
+    const diferencia = capital % n;
+    let saldoCapital = capital;
+
+    for (let i = 0; i < n; i++) {
+      const abono = base + (i < diferencia ? 1 : 0);
+      const interes = Math.round(saldoCapital / 5);
+
+      if (i >= pagadas) {
+        capitalRestante += abono;
+        interesesRestantes += interes;
+
+        if (i === pagadas) {
+          proximaCuota = abono + interes;
+        }
+      }
+
+      saldoCapital -= abono;
+    }
+  } else {
+    const pendientes = Math.max(0, n - pagadas);
+
+    capitalRestante = Math.round(capital * pendientes / n);
+    interesesRestantes = Math.round(intereses * pendientes / n);
+
+    if (pendientes > 0) {
+      proximaCuota =
+        capitalRestante + interesesRestantes
+        - Math.round(capital * (pendientes - 1) / n)
+        - Math.round(intereses * (pendientes - 1) / n);
+    }
   }
 
-  get interesesPendientes(): number {
-    return this.prestamos.filter(p => p.estado !== 'Pagado').reduce((total, p) => total + p.intereses, 0);
-  }
+  return {
+    capitalPendiente: capitalRestante / 100,
+    interesesPendientes: interesesRestantes / 100,
+    saldoPendiente: (capitalRestante + interesesRestantes) / 100,
+    proximaCuota: proximaCuota / 100,
+  };
+}
+
+get capitalPendiente(): number {
+  return this.prestamos.reduce(
+    (total, p) => total + this.resumenPrestamo(p).capitalPendiente, 0
+  );
+}
+
+get interesesPendientes(): number {
+  return this.prestamos.reduce(
+    (total, p) => total + this.resumenPrestamo(p).interesesPendientes, 0
+  );
+}
 
   eliminarCliente(id: number): { cliente: Cliente; posicion: number } | null {
     const posicion = this.clientes.findIndex(c => c.id === id);
@@ -308,23 +367,44 @@ export class DatosService {
   }
 
   agregarPrestamo(cliente: string, capital: number, cuotasTotales: number): Prestamo {
-    const numero = this.prestamos.length + 1;
-
-    const prestamo: Prestamo = {
-      codigo: 'PRE-' + String(numero).padStart(3, '0'),
-      cliente,
-      capital,
-      intereses: Math.round(capital * 0.2),
-      cuotasPagadas: 0,
-      cuotasTotales,
-      estado: 'Activo',
-    };
-
-    this.prestamos.unshift(prestamo);
-    this.guardarCambios();
-
-    return prestamo;
+  if (!cliente.trim()) {
+    throw new Error('El nombre del cliente es obligatorio.');
   }
+
+  if (!Number.isFinite(capital) || capital < 1) {
+    throw new Error('El capital debe ser válido y positivo.');
+  }
+
+  if (!Number.isSafeInteger(cuotasTotales) || cuotasTotales < 1 || cuotasTotales > 120) {
+    throw new Error('Ingrese entre 1 y 120 cuotas mensuales.');
+  }
+
+  const centavos = Math.round(capital * 100);
+
+  if (!Number.isSafeInteger(centavos * (cuotasTotales + 1)) || cuotasTotales > centavos) {
+    throw new Error('El capital o la cantidad de cuotas no es válido.');
+  }
+
+  const numero = this.prestamos.length + 1;
+
+  const prestamo: Prestamo = {
+    codigo: 'PRE-' + String(numero).padStart(3, '0'),
+    cliente: cliente.trim(),
+    capital: centavos / 100,
+    intereses: 0,
+    cuotasPagadas: 0,
+    cuotasTotales,
+    estado: 'Activo',
+    modalidad: 'mensual',
+  };
+
+  prestamo.intereses = this.resumenPrestamo(prestamo).interesesPendientes;
+
+  this.prestamos.unshift(prestamo);
+  this.guardarCambios();
+
+  return prestamo;
+}
 
   prestamosDe(nombreCliente: string): Prestamo[] {
     return this.prestamos.filter(p => p.cliente === nombreCliente);

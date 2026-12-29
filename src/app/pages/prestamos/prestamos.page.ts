@@ -122,7 +122,7 @@ export class PrestamosPage {
   camposNuevo: AlertInput[] = [
     { name: 'cliente', type: 'text', placeholder: 'Nombre del cliente' },
     { name: 'capital', type: 'number', placeholder: 'Capital (RD$)', min: 1 },
-    { name: 'cuotas', type: 'number', placeholder: 'Número de cuotas', min: 1 },
+    { name: 'cuotas', type: 'number', placeholder: 'Cuotas mensuales', min: 1, max: 120 },
   ];
   botonesNuevo: AlertButton[] = [
     { text: 'Cancelar', role: 'cancel' },
@@ -131,14 +131,35 @@ export class PrestamosPage {
       handler: (valores: { cliente?: string; capital?: string; cuotas?: string }) => {
         const cliente = (valores.cliente ?? '').trim();
         const capital = Number(valores.capital);
-        const cuotas = Math.round(Number(valores.cuotas));
-        if (!cliente || !(capital > 0) || !(cuotas > 0)) {
+        const cuotas = Number(valores.cuotas);
+
+        if (!cliente) {
+          this.avisar('Ingrese el nombre del cliente.', 'danger');
           return false;
         }
-        const nuevo = this.datos.agregarPrestamo(cliente, capital, cuotas);
-        this.filtro = 'todos';
-        this.avisar(`Préstamo ${nuevo.codigo} creado`);
-        return true;
+
+        if (!Number.isFinite(capital) || capital < 1) {
+          this.avisar('Ingrese un capital válido.', 'danger');
+          return false;
+        }
+
+        if (!Number.isSafeInteger(cuotas) || cuotas < 1 || cuotas > 120) {
+          this.avisar('Ingrese entre 1 y 120 cuotas mensuales.', 'danger');
+          return false;
+        }
+
+        try {
+          const nuevo = this.datos.agregarPrestamo(cliente, capital, cuotas);
+          this.filtro = 'todos';
+          this.avisar(`Préstamo ${nuevo.codigo} creado`, 'success');
+          return true;
+        } catch (error) {
+          this.avisar(
+            error instanceof Error ? error.message : 'No se pudo crear el préstamo.',
+            'danger'
+          );
+          return false;
+        }
       },
     },
   ];
@@ -190,7 +211,26 @@ export class PrestamosPage {
   }
 
   formatoMoneda(valor: number): string {
-    return 'RD$ ' + valor.toLocaleString('es-DO');
+    return 'RD$ ' + valor.toLocaleString('es-DO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  saldoPendiente(prestamo: Prestamo): number {
+    return this.datos.resumenPrestamo(prestamo).saldoPendiente;
+  }
+
+  proximaCuota(prestamo: Prestamo): number {
+    return this.datos.resumenPrestamo(prestamo).proximaCuota;
+  }
+
+  capitalPendiente(prestamo: Prestamo): number {
+    return this.datos.resumenPrestamo(prestamo).capitalPendiente;
+  }
+
+  interesesPendientes(prestamo: Prestamo): number {
+    return this.datos.resumenPrestamo(prestamo).interesesPendientes;
   }
 
   /** GESTO 2 — Pull-to-refresh */
@@ -206,15 +246,83 @@ export class PrestamosPage {
     this.aviso.update(a => ({ ...a, abierto: false }));
   }
 
+  // Confirmación de pagos
+  alertaPagoAbierta = false;
+  prestamoPago: Prestamo | null = null;
+  mensajePago = '';
+  private importePago = 0;
+  private cuotasAntesDelPago = 0;
+
+  botonesConfirmarPago: AlertButton[] = [
+    {
+      text: 'Cancelar',
+      role: 'cancel',
+    },
+    {
+      text: 'Confirmar',
+      handler: () => this.confirmarPago(),
+    },
+  ];
+
   registrarPago(prestamo: Prestamo): void {
-    this.datos.registrarPago(prestamo.codigo);
-    this.avisar(
-      prestamo.estado === 'Pagado'
-        ? `¡${prestamo.codigo} quedó saldado!`
-        : `Cuota ${prestamo.cuotasPagadas}/${prestamo.cuotasTotales} registrada`,
-    );
+    if (
+      prestamo.estado === 'Pagado' ||
+      prestamo.cuotasPagadas >= prestamo.cuotasTotales
+    ) {
+      this.avisar('Este préstamo ya está saldado.', 'warning');
+      return;
+    }
+
+    if (this.alertaPagoAbierta) return;
+
+    const importe = this.proximaCuota(prestamo);
+    if (!Number.isFinite(importe) || importe <= 0) {
+      this.avisar('No hay un importe de cuota válido.', 'warning');
+      return;
+    }
+
+    this.prestamoPago = prestamo;
+    this.importePago = importe;
+    this.cuotasAntesDelPago = prestamo.cuotasPagadas;
+    this.mensajePago = `¿Desea registrar ${this.formatoMoneda(importe)} de la cuota ${prestamo.cuotasPagadas + 1}/${prestamo.cuotasTotales} del préstamo ${prestamo.codigo}?`;
+    this.alertaPagoAbierta = true;
   }
 
+  confirmarPago(): void {
+    const codigo = this.prestamoPago?.codigo;
+    this.prestamoPago = null;
+
+    const prestamo = this.datos.prestamos.find(
+      p => p.codigo === codigo
+    );
+
+    if (
+      !prestamo ||
+      prestamo.estado === 'Pagado' ||
+      prestamo.cuotasPagadas >= prestamo.cuotasTotales
+    ) {
+      this.avisar('No hay una cuota pendiente válida.', 'warning');
+      return;
+    }
+
+    if (
+      prestamo.cuotasPagadas !== this.cuotasAntesDelPago ||
+      this.proximaCuota(prestamo) !== this.importePago
+    ) {
+      this.avisar('El préstamo cambió. Confirme nuevamente el pago.', 'warning');
+      return;
+    }
+
+    const importe = this.importePago;
+    this.datos.registrarPago(prestamo.codigo);
+
+    this.avisar(
+      prestamo.cuotasPagadas === prestamo.cuotasTotales
+        ? `Pago de ${this.formatoMoneda(importe)}. ¡${prestamo.codigo} quedó saldado!`
+        : `Cuota ${prestamo.cuotasPagadas}/${prestamo.cuotasTotales} registrada: ${this.formatoMoneda(importe)}`,
+      'success'
+    );
+  }
   /** GESTO 3 — abre el pagaré para hacer pinch/zoom */
   abrirPagare(prestamo: Prestamo | null): void {
     this.prestamoPagare = prestamo;
